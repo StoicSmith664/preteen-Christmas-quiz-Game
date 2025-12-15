@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MTCC Preteen Bible Quiz Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #4CAF50;
+      --primary-dark: #2e7d32;
+      --secondary: #3498db;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --light: #f8f9fa;
+      --dark: #2c3e50;
+      --gray: #95a5a6;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)), 
+                  url('images/brett-jordan-WbhH_KKkah8-unsplash.jpg') center/cover no-repeat fixed;
+      color: #fff;
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+    }
+
+    .left-panel { grid-column: 1; }
+    .right-panel { 
+      grid-column: 1; 
+      background: rgba(255, 255, 255, 0.25);
+      height: fit-content;
+    }
+
+    /* Player Setup */
+    .player-inputs {
+      display: grid;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    input[type="text"] {
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--dark);
+      font-size: 1rem;
+      transition: var(--transition);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #66bb6a);
+      color: white;
+      box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(76, 175, 80, 0.5);
+    }
+
+    .btn-option {
+      background: rgba(52, 152, 219, 0.9);
+      color: white;
+      margin: 8px 0;
+      font-weight: 500;
+    }
+
+    .btn-option:hover:not(:disabled) {
+      background: #2980b9;
+      transform: scale(1.02);
+    }
+
+    .btn-option.selected { background: #f1c40f; color: #000; font-weight: bold; }
+    .btn-option.correct { background: var(--success); }
+    .btn-option.wrong { background: var(--danger); }
+
+    /* Quiz Section */
+    .question {
+      font-size: 1.4rem;
+      font-weight: 600;
+      text-align: center;
+      margin: 20px 0;
+      line-height: 1.5;
+    }
+
+    .stage-label {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #9b59b6;
+      background: rgba(155, 89, 182, 0.2);
+      padding: 8px 16px;
+      border-radius: 50px;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+
+    #playerTurn {
+      text-align: center;
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+      color: #ecf0f1;
+    }
+
+    .timer {
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #f1c40f;
+      margin-bottom: 12px;
+    }
+
+    /* Leaderboard */
+    .leaderboard h3 {
+      text-align: center;
+      color: #fff;
+      margin-bottom: 12px;
+      font-size: 1.3rem;
+    }
+
+    .leaderboard ul {
+      list-style: none;
+    }
+
+    .leaderboard li {
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 6px 0;
+      border-radius: 10px;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      backdrop-filter: blur(5px);
+    }
+
+    .leaderboard li:first-child {
+      background: linear-gradient(135deg, #f1c40f, #f39c12);
+      color: #000;
+      font-weight: bold;
+    }
+
+    /* Round Indicator */
+    .round-info {
+      text-align: center;
+      font-size: 1rem;
+      color: #bdc3c7;
+      margin-top: 8px;
+    }
+
+    /* Responsive */
+    @media (min-width: 768px) {
+      .container {
+        grid-template-columns: 2.2fr 1fr;
+      }
+      .left-panel { grid-column: 1; }
+      .right-panel { grid-column: 2; }
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 2rem; }
+      .question { font-size: 1.2rem; }
+      .btn, input { font-size: 0.95rem; }
+    }
+
+    .hidden { display: none !important; }
+    .fade-in { animation: fadeIn 0.5s ease-in; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: 0; } }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>MTCC Preteen Bible Quiz Game</h1>
+
+  <div class="container">
+    <!-- Left Panel: Game Area -->
+    <div class="card left-panel">
+      <!-- Player Setup -->
+      <div id="player-setup">
+        <h2 style="text-align:center; color:#fff; margin-bottom:16px;">Enter Player Names</h2>
+        <div class="player-inputs" id="playerInputs"></div>
+        <button class="btn btn-primary" id="startGame">Start Game</button>
+      </div>
+
+      <!-- Quiz Section -->
+      <div id="quizSection" class="hidden">
+        <h2 id="playerTurn"></h2>
+        <div class="timer" id="timer">30</div>
+        <div class="stage-label" id="stageLabel"></div>
+        <div class="question" id="question"></div>
+        <div id="options" class="options"></div>
+        <button class="btn btn-primary" id="nextBtn" disabled>Next Question</button>
+        <div class="round-info" id="roundInfo"></div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Leaderboard -->
+    <div class="card right-panel">
+      <div class="leaderboard" id="leaderboard">
+        <h3>Leaderboard</h3>
+        <ul></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sound Effects -->
+  <audio id="correctSound" src="sound/RIGHT-ANSWER.mp3" preload="auto"></audio>
+  <audio id="wrongSound" src="sound/wrong-answer-129254.mp3" preload="auto"></audio>
+
+  <script>
+    // DOM Elements
+    const els = {
+      playerSetup: document.getElementById('player-setup'),
+      quizSection: document.getElementById('quizSection'),
+      playerInputs: document.getElementById('playerInputs'),
+      startGame: document.getElementById('startGame'),
+      question: document.getElementById('question'),
+      options: document.getElementById('options'),
+      nextBtn: document.getElementById('nextBtn'),
+      leaderboard: document.getElementById('leaderboard').querySelector('ul'),
+      playerTurn: document.getElementById('playerTurn'),
+      stageLabel: document.getElementById('stageLabel'),
+      timer: document.getElementById('timer'),
+      roundInfo: document.getElementById('roundInfo'),
+      canvas: document.getElementById('confetti-canvas'),
+      correctSound: document.getElementById('correctSound'),
+      wrongSound: document.getElementById('wrongSound')
+    };
+
+    // Game State
+    let players = [], scores = {}, currentPlayer = 0, currentQ = 0;
+    let timerInterval = null, timeLeft = 30;
+    let round = 1, questionsPerRound = 20;
+
+    // Load high scores
+    const highScores = JSON.parse(localStorage.getItem('bibleQuizHighScores') || '[]');
+
+    // Questions (60 total, 20 per round)
+    const questions = [
+     
+{ q: 'Who created the heavens and the earth?', o: ['Moses','God','Abraham','Noah'], a: 'God' },
+{ q: 'Who was the first person to build an altar to God?', o: ['Abraham','Noah','Moses','Jacob'], a: 'Noah' },
+{ q: 'Who was the first man created by God?', o: ['Adam','Noah','Abraham','Jacob'], a: 'Adam' },
+{ q: 'What did God use to speak to Moses from the mountain?', o: ['A cloud','Thunder and lightning','A burning bush','A still small voice'], a: 'A burning bush' },
+{ q: 'Who led the Israelites out of Egypt?', o: ['Joshua','Moses','Aaron','Joseph'], a: 'Moses' },
+{ q: 'What did God use to guide the Israelites by night?', o: ['A cloud','A star','A pillar of fire','An angel'], a: 'A pillar of fire' },
+{ q: 'Who received the Ten Commandments from God?', o: ['Abraham','Moses','David','Samuel'], a: 'Moses' },
+{ q: 'What did David use to defeat Goliath?', o: ['A spear','A sword','A sling and a stone','An arrow'], a: 'A sling and a stone' },
+{ q: 'Who was thrown into the lions’ den?', o: ['Daniel','Joseph','David','Elijah'], a: 'Daniel' },
+{ q: 'Who was swallowed by a big fish?', o: ['Jonah','Moses','Noah','Paul'], a: 'Jonah' },
+{ q: 'Who was the mother of Jesus?', o: ['Martha','Mary','Elizabeth','Anna'], a: 'Mary' },
+{ q: 'Where was Jesus born?', o: ['Jerusalem','Nazareth','Bethlehem','Galilee'], a: 'Bethlehem' },
+{ q: 'Who baptized Jesus?', o: ['John the Baptist','Peter','Paul','James'], a: 'John the Baptist' },
+{ q: 'How many disciples did Jesus have?', o: ['10','11','12','13'], a: '12' },
+{ q: 'What miracle did Jesus perform at the wedding in Cana?', o: ['Healed the sick','Fed the 5,000','Turned water into wine','Walked on water'], a: 'Turned water into wine' },
+{ q: 'Who denied Jesus three times?', o: ['John','Peter','Judas','Thomas'], a: 'Peter' },
+{ q: 'What did Jesus feed 5,000 people with?', o: ['Bread and fish','Meat and milk','Corn and wine','Dates and figs'], a: 'Bread and fish' },
+{ q: 'Who betrayed Jesus?', o: ['Peter','Judas Iscariot','Thomas','Andrew'], a: 'Judas Iscariot' },
+{ q: 'Who was the first man to be created?', o: ['Adam','Abraham','Moses','Noah'], a: 'Adam' },
+{ q: 'What was the name of the garden where Adam and Eve lived?', o: ['Garden of Life','Garden of Eden','Garden of Hope','Garden of God'], a: 'Garden of Eden' },
+{ q: 'Who built the ark that saved his family from the flood?', o: ['Noah','Abraham','Jacob','Moses'], a: 'Noah' },
+{ q: 'Who was thrown into a fiery furnace but not burned?', o: ['Daniel','Shadrach, Meshach, and Abednego','Elijah','Moses'], a: 'Shadrach, Meshach, and Abednego' },
+{ q: 'Who was the strongest man in the Bible?', o: ['Samson','David','Moses','Solomon'], a: 'Samson' },
+{ q: 'What did Jesus do for Lazarus?', o: ['Healed him','Raised him from the dead','Fed him','Baptized him'], a: 'Raised him from the dead' },
+{ q: 'Who was the shepherd boy who became king?', o: ['Joseph','Moses','David','Saul'], a: 'David' },
+{ q: 'Who was the wife of Abraham?', o: ['Sarah','Rebecca','Rachel','Leah'], a: 'Sarah' },
+{ q: 'What did God create on the first day?', o: ['Land','Animals','Light','Man'], a: 'Light' },
+{ q: 'Who built the temple in Jerusalem?', o: ['David','Solomon','Moses','Saul'], a: 'Solomon' },
+{ q: 'What is the first book in the Bible?', o: ['Exodus','Leviticus','Genesis','Psalms'], a: 'Genesis' },
+{ q: 'How many days did God take to create the world?', o: ['5','6','7','8'], a: '6' },
+{ q: 'Who was Jesus’ earthly father?', o: ['Joseph','Zachariah','Peter','James'], a: 'Joseph' },
+{ q: 'Who was thrown into prison after interpreting dreams?', o: ['Daniel','Joseph','Paul','Peter'], a: 'Joseph' },
+{ q: 'Who was known as the father of many nations?', o: ['Isaac','Jacob','Abraham','Noah'], a: 'Abraham' },
+{ q: 'Who walked on water toward Jesus?', o: ['John','Peter','Andrew','Thomas'], a: 'Peter' },
+{ q: 'What did Jesus do at the Last Supper?', o: ['Fed 5,000','Washed the disciples’ feet','Calmed the storm','Raised the dead'], a: 'Washed the disciples’ feet' },
+{ q: 'Who was put in a basket and sent down the river as a baby?', o: ['Joseph','Moses','David','Samuel'], a: 'Moses' },
+{ q: 'What is the shortest verse in the Bible?', o: ['Jesus wept.','God is love.','Fear not.','Rejoice always.'], a: 'Jesus wept.' },
+{ q: 'What day did God rest during creation?', o: ['Fifth day','Sixth day','Seventh day','First day'], a: 'Seventh day' },
+{ q: 'Who was the first woman to see Jesus after His resurrection?', o: ['Martha','Mary Magdalene','Elizabeth','Sarah'], a: 'Mary Magdalene' },
+{ q: 'What animal tempted Eve in the Garden of Eden?', o: ['Lion','Serpent','Dog','Fox'], a: 'Serpent' },
+{ q: 'Who was the first murderer in the Bible?', o: ['Cain','Abel','Lamech','Esau'], a: 'Cain' },
+{ q: 'Who led the Israelites into the Promised Land?', o: ['Joshua','Moses','Caleb','Aaron'], a: 'Joshua' },
+{ q: 'How many books are in the Bible?', o: ['60','61','66','70'], a: '66' },
+{ q: 'What did Jesus do to calm the storm?', o: ['Prayed','Spoke to the wind and sea','Closed His eyes','Raised His hand'], a: 'Spoke to the wind and sea' },
+{ q: 'Who climbed a sycamore tree to see Jesus?', o: ['Zacchaeus','Peter','James','John'], a: 'Zacchaeus' },
+{ q: 'Who was known for his wisdom and wrote Proverbs?', o: ['Solomon','David','Moses','Isaiah'], a: 'Solomon' },
+{ q: 'How many days and nights did it rain during the flood?', o: ['30','40','50','60'], a: '40' },
+{ q: 'Who prayed in the belly of a big fish?', o: ['Jonah','Daniel','Moses','Noah'], a: 'Jonah' },
+{ q: 'What was the first miracle Jesus performed?', o: ['Walking on water','Turning water into wine','Feeding the 5,000','Healing a blind man'], a: 'Turning water into wine' },
+{ q: 'What did God give Moses on Mount Sinai?', o: ['Ten Commandments','Ark of the Covenant','Manna','Crown'], a: 'Ten Commandments' },
+{ q: 'Who was the first king of Israel?', o: ['Saul','David','Solomon','Samuel'], a: 'Saul' },
+{ q: 'Who interpreted Pharaoh’s dream about seven fat and seven thin cows?', o: ['Moses','Joseph','Daniel','Aaron'], a: 'Joseph' },
+{ q: 'Who is known as the “Apostle of love”?', o: ['Peter','John','Paul','James'], a: 'John' },
+{ q: 'Who betrayed Jesus with a kiss?', o: ['Judas','Peter','Thomas','James'], a: 'Judas' },
+{ q: 'Where did Jesus grow up?', o: ['Bethlehem','Nazareth','Jericho','Capernaum'], a: 'Nazareth' },
+{ q: 'Who was the tax collector that became a disciple?', o: ['Peter','Matthew','Andrew','Philip'], a: 'Matthew' },
+{ q: 'What is the last book of the Bible?', o: ['Jude','Revelation','Acts','Romans'], a: 'Revelation' },
+{ q: 'Who wrote many of the Psalms?', o: ['David','Moses','Isaiah','Solomon'], a: 'David' },
+{ q: 'Who was known for his great faith and was willing to sacrifice his son?', o: ['Jacob','Abraham','Isaac','Joseph'], a: 'Abraham' },
+{ q: 'What did God use to show Noah His promise never to flood the earth again?', o: ['A cloud','A rainbow','A dove','A star'], a: 'A rainbow' },
+
+];
+
+
+    // Initialize Player Inputs
+    for (let i = 0; i < 5; i++) {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = `Player ${i + 1} Name`;
+      input.required = true;
+      els.playerInputs.appendChild(input);
+    }
+
+    // Start Game
+    els.startGame.addEventListener('click', () => {
+      const inputs = els.playerInputs.querySelectorAll('input');
+      players = [];
+      scores = {};
+
+      inputs.forEach(input => {
+        const name = input.value.trim();
+        if (name) {
+          players.push(name);
+          scores[name] = 0;
+        }
+      });
+
+      if (players.length === 0) {
+        alert('Please enter at least one player name.');
+        return;
+      }
+
+      els.playerSetup.classList.add('hidden');
+      els.quizSection.classList.remove('hidden');
+      round = 1;
+      currentQ = 0;
+      currentPlayer = 0;
+      loadQuestion();
+      updateLeaderboard();
+      updateRoundInfo();
+    });
+
+    // Stage & Round
+    const getStage = (idx) => {
+      if (idx < 20) return "Easy Stage";
+      if (idx < 40) return "Intermediate Stage";
+      return "Difficult Stage";
+    };
+
+    const updateRoundInfo = () => {
+      const roundStart = (round - 1) * questionsPerRound;
+      const roundEnd = roundStart + questionsPerRound - 1;
+      els.roundInfo.textContent = `Round ${round}/3 • Questions ${roundStart + 1}–${Math.min(roundEnd + 1, questions.length)}`;
+    };
+
+    // Timer
+    const startTimer = () => {
+      timeLeft = 30;
+      els.timer.textContent = timeLeft;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        els.timer.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          handleTimeout();
+        }
+      }, 1000);
+    };
+
+    const handleTimeout = () => {
+      els.wrongSound.play();
+      showAlert('Time’s Up!', 'error');
+      const correct = questions[currentQ].a;
+      const buttons = els.options.querySelectorAll('.btn-option');
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === correct) b.classList.add('correct');
+      });
+      updateLeaderboard();
+      els.nextBtn.disabled = false;
+    };
+
+    // Load Question
+    function loadQuestion() {
+      const q = questions[currentQ];
+      els.playerTurn.textContent = `Turn: ${players[currentPlayer]}`;
+      els.stageLabel.textContent = getStage(currentQ);
+      els.question.textContent = q.q;
+      els.options.innerHTML = '';
+
+      q.o.forEach(option => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-option';
+        btn.textContent = option;
+        btn.onclick = () => selectAnswer(btn, option);
+        els.options.appendChild(btn);
+      });
+
+      els.nextBtn.disabled = true;
+      startTimer();
+    }
+
+    // Select Answer
+    function selectAnswer(btn, selected) {
+      clearInterval(timerInterval);
+      const correct = questions[currentQ].a;
+      const buttons = els.options.querySelectorAll('.btn-option');
+
+      buttons.forEach(b => {
+        b.disabled = true;
+        b.classList.remove('selected');
+      });
+      btn.classList.add('selected');
+
+      setTimeout(() => {
+        if (selected === correct) {
+          scores[players[currentPlayer]] += 2;
+          btn.classList.replace('selected', 'correct');
+          els.correctSound.play();
+          showAlert('Correct! +2 pts', 'success');
+        } else {
+          btn.classList.replace('selected', 'wrong');
+          els.wrongSound.play();
+          showAlert(`Wrong! Answer: ${correct}`, 'error');
+          buttons.forEach(b => {
+            if (b.textContent === correct) b.classList.add('correct');
+          });
+        }
+        updateLeaderboard();
+        els.nextBtn.disabled = false;
+      }, 400);
+    }
+
+    // Next Question
+    els.nextBtn.addEventListener('click', () => {
+      currentQ++;
+      currentPlayer = (currentPlayer + 1) % players.length;
+
+      if (currentQ >= round * questionsPerRound) {
+        if (round < 3) {
+          round++;
+          currentQ = (round - 1) * questionsPerRound;
+          showAlert(`Round ${round} Begins!`, 'info');
+        } else {
+          endGame();
+          return;
+        }
+      }
+
+      if (currentQ < questions.length) {
+        loadQuestion();
+        updateRoundInfo();
+      } else {
+        endGame();
+      }
+    });
+
+    // Update Leaderboard
+    function updateLeaderboard() {
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      els.leaderboard.innerHTML = '';
+      sorted.forEach(([name, score], i) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${i === 0 ? 'Winner' : i + 1} • ${name}</span><strong>${score} pts</strong>`;
+        els.leaderboard.appendChild(li);
+      });
+    }
+
+    // End Game
+    function endGame() {
+      clearInterval(timerInterval);
+      els.question.innerHTML = `<strong>Game Over!</strong><br>Final Scores:`;
+      els.options.innerHTML = '';
+      els.nextBtn.style.display = 'none';
+      els.stageLabel.textContent = '';
+      els.playerTurn.textContent = '';
+      els.timer.textContent = '';
+      els.roundInfo.textContent = '';
+
+      // Save high score
+      const winner = Object.entries(scores).sort((a,b) => b[1]-a[1])[0];
+      if (winner) {
+        highScores.push({ name: winner[0], score: winner[1], date: new Date().toLocaleDateString() });
+        highScores.sort((a,b) => b.score - a.score);
+        localStorage.setItem('bibleQuizHighScores', JSON.stringify(highScores.slice(0, 10)));
+      }
+
+      triggerConfetti();
+    }
+
+    // Confetti
+    function triggerConfetti() {
+      const canvas = els.canvas;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const confetti = [];
+      const colors = ['#f1c40f', '#e74c3c', '#2ecc71', '#3498db', '#9b59b6'];
+
+      for (let i = 0; i < 300; i++) {
+        confetti.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          r: Math.random() * 4 + 1,
+          d: Math.random() * 8 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          tilt: Math.random() * 10 - 5,
+          tiltAngle: 0
+        });
+      }
+
+      let animationFrame;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confetti.forEach((c, i) => {
+          c.tiltAngle += 0.1;
+          c.y += c.d;
+          c.tilt = Math.sin(c.tiltAngle) * 15;
+
+          if (c.y > canvas.height) confetti.splice(i, 1);
+
+          ctx.beginPath();
+          ctx.lineWidth = c.r;
+          ctx.strokeStyle = c.color;
+          ctx.moveTo(c.x + c.tilt + c.r / 2, c.y);
+          ctx.lineTo(c.x + c.tilt, c.y + c.tilt + c.r / 2);
+          ctx.stroke();
+        });
+
+        if (confetti.length) animationFrame = requestAnimationFrame(draw);
+        else canvas.style.display = 'none';
+      }
+
+      draw();
+    }
+
+    // Alert Helper
+    function showAlert(msg, type) {
+      const alert = Object.assign(document.createElement('div'), {
+        innerHTML: msg,
+        style: `
+          position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+          background: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : '#9b59b6'};
+          color: white; padding: 16px 28px; border-radius: 12px; z-index: 1000;
+          font-weight: 600; text-align: center; box-shadow: var(--shadow);
+          animation: fadeIn 0.4s ease; font-size: 1.1rem;
+        `
+      });
+      document.body.appendChild(alert);
+      setTimeout(() => alert.remove(), 2500);
+    }
+
+    // Resize Canvas
+    window.addEventListener('resize', () => {
+      els.canvas.width = window.innerWidth;
+      els.canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
